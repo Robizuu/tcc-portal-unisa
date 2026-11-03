@@ -1,0 +1,20 @@
+gradle-wrapper.jar
+/.gradle
+/captures/
+/gradlew
+/gradlew.bat
+/local.properties
+GeneratedPluginRegistrant.java
+.cxx/
+
+# Remember to never publicly share your keystore.
+# See https://flutter.dev/to/reference-keystore
+key.properties
+**/*.keystore
+**/*.jks
+
+# Cache local do compilador Kotlin 2.x (logs de erro e sessões do daemon).
+.kotlin/
+
+# Relatórios gerados pelo Gradle 9 (ex.: build/reports/problems).
+/build/

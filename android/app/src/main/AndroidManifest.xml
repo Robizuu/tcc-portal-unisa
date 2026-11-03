@@ -1,0 +1,99 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- ============================================================
+         PERMISSÕES
+         ============================================================ -->
+
+    <!-- Obrigatória para o WebView acessar o portal. Sem ela, o build
+         de RELEASE não consegue carregar nada (no modo debug o Flutter
+         adiciona esta permissão automaticamente, o que costuma esconder
+         o problema até a geração do APK final). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Necessária para o connectivity_plus consultar o estado da rede
+         (Wi-Fi / dados móveis / sem conexão). É uma permissão "normal":
+         não gera pop-up para o usuário e não dá acesso a dados pessoais. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application
+        android:label="Portal UNISA"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="false">
+        <!-- usesCleartextTraffic="false": bloqueia HTTP sem criptografia.
+             Já é o padrão a partir do Android 9, mas declaramos de forma
+             explícita porque o app também roda no Android 8 (API 26).
+             Reforça o RNF01 (segurança): a sessão só trafega por HTTPS. -->
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- configChanges (base do RF02 / BUG-02):
+                 por padrão, quando a tela gira, o Android DESTRÓI e RECRIA
+                 a Activity. Num app WebView isso significa recriar o
+                 navegador interno: a página recarrega e o estado pode se
+                 perder. Listando "orientation|screenSize|..." aqui,
+                 dizemos ao Android que o próprio app trata a mudança;
+                 a Activity continua viva e o Flutter apenas redesenha o
+                 layout com o novo tamanho.
+                 Observação: "screenSize" é indispensável a partir da
+                 API 13; só "orientation" não basta.
+
+                 hardwareAccelerated="true": obrigatório para vídeos
+                 (HTML5/YouTube) e tela cheia no WebView (RF05).
+
+                 windowSoftInputMode="adjustResize": o teclado redimensiona
+                 a tela em vez de cobrir os campos (ex.: formulário de login). -->
+
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <!-- Don't delete the meta-data below.
+             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+
+    <!-- ============================================================
+         VISIBILIDADE DE PACOTES (Android 11+ / API 30+)
+         ============================================================
+         A partir do Android 11, um app só "enxerga" outros apps que
+         declarar aqui. Sem isso, url_launcher.canLaunchUrl() retorna
+         false para links externos, telefone e e-mail (RF06 e RF08). Os links
+         tel: e mailto: podem aparecer nas próprias páginas do portal. -->
+    <queries>
+        <!-- Usado internamente pelo Flutter (seleção de texto). -->
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Links externos no navegador (RF08). -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <!-- Links de telefone (tel:) abrem o discador. -->
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+            <data android:scheme="tel" />
+        </intent>
+        <!-- Links de e-mail (mailto:) abrem o app de e-mail. -->
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="mailto" />
+        </intent>
+    </queries>
+</manifest>
