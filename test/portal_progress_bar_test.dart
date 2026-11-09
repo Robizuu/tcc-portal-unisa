@@ -17,9 +17,7 @@ void main() {
     return tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: controller,
-        child: const MaterialApp(
-          home: Scaffold(body: PortalProgressBar()),
-        ),
+        child: const MaterialApp(home: Scaffold(body: PortalProgressBar())),
       ),
     );
   }
@@ -44,6 +42,10 @@ void main() {
     await tester.pump();
 
     expect(barra(tester).value, closeTo(0.6, 0.001));
+
+    // O progresso também inicia o cronômetro do aviso de lentidão (Etapa 5);
+    // encerra o carregamento para o teste não terminar com ele rodando.
+    controller.onLoadFinished(null);
   });
 
   testWidgets('fica invisível quando o carregamento termina', (tester) async {

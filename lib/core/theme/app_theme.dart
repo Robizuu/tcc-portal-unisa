@@ -12,15 +12,15 @@ abstract final class AppTheme {
   static const Color _seedColor = Color(0xFF0D47A1);
 
   static ThemeData get light => ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: _seedColor),
-      );
+    useMaterial3: true,
+    colorScheme: ColorScheme.fromSeed(seedColor: _seedColor),
+  );
 
   static ThemeData get dark => ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: _seedColor,
-          brightness: Brightness.dark,
-        ),
-      );
+    useMaterial3: true,
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: _seedColor,
+      brightness: Brightness.dark,
+    ),
+  );
 }

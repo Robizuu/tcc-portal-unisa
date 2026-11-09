@@ -47,8 +47,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('com histórico: volta no WebView e NÃO fecha o app',
-      (tester) async {
+  testWidgets('com histórico: volta no WebView e NÃO fecha o app', (
+    tester,
+  ) async {
     final controller = FakePortalController(hasHistory: true);
     await montarTela(tester, controller);
 
@@ -68,8 +69,9 @@ void main() {
     expect(exitCalls, 0);
   });
 
-  testWidgets('"Cancelar" fecha o diálogo e mantém o app aberto',
-      (tester) async {
+  testWidgets('"Cancelar" fecha o diálogo e mantém o app aberto', (
+    tester,
+  ) async {
     await montarTela(tester, FakePortalController(hasHistory: false));
 
     await apertarVoltar(tester);
@@ -91,8 +93,7 @@ void main() {
     expect(exitCalls, 1);
   });
 
-  testWidgets('voltar com o diálogo aberto só fecha o diálogo',
-      (tester) async {
+  testWidgets('voltar com o diálogo aberto só fecha o diálogo', (tester) async {
     await montarTela(tester, FakePortalController(hasHistory: false));
 
     await apertarVoltar(tester);

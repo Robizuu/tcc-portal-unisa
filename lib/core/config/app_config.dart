@@ -34,6 +34,21 @@ abstract final class AppConfig {
     'agendamentocoordenacaounisa.com',
   ];
 
+  /// Domínios cujos links devem abrir, de preferência, no APP NATIVO do
+  /// serviço, e não no navegador (RF08).
+  ///
+  /// Zoom: as aulas ao vivo acontecem no Zoom. O app oficial do Zoom tem
+  /// todos os recursos (áudio, vídeo, chat, levantar a mão) e é ELE que pede
+  /// a permissão do microfone. Assim, o nosso app nunca acessa o microfone
+  /// (RNF01/LGPD). Se o app Zoom não estiver instalado, o link abre no
+  /// navegador, onde a Zoom oferece a versão web.
+  ///
+  /// Por que não abrir o Zoom dentro do WebView? A Zoom só suporta
+  /// oficialmente navegadores (Chrome, Safari...), não WebViews. Na versão
+  /// web móvel há menos recursos, e o professor pode desativar a entrada
+  /// pelo navegador.
+  static const List<String> nativeAppDomains = <String>['zoom.us', 'zoom.com'];
+
   /// Página oficial de recuperação de senha (atalho do RF06).
   ///
   /// `null` enquanto a URL não for conhecida: o menu (Etapa 8) simplesmente

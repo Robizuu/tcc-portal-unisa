@@ -16,6 +16,6 @@ abstract final class AppRoutes {
   static const String initial = portal;
 
   static Map<String, WidgetBuilder> get routes => <String, WidgetBuilder>{
-        portal: (_) => const PortalPage(),
-      };
+    portal: (_) => const PortalPage(),
+  };
 }

@@ -12,9 +12,6 @@ void main() {
   });
 
   test('sem histórico (tela inicial), pede confirmação para sair', () {
-    expect(
-      decideBackAction(webViewCanGoBack: false),
-      BackAction.confirmExit,
-    );
+    expect(decideBackAction(webViewCanGoBack: false), BackAction.confirmExit);
   });
 }

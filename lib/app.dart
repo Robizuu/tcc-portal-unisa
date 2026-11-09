@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/config/app_config.dart';
 import 'core/routes/app_routes.dart';
@@ -21,6 +22,11 @@ class PortalApp extends StatelessWidget {
       darkTheme: AppTheme.dark,
       // Acompanha o tema claro/escuro do sistema do usuário.
       themeMode: ThemeMode.system,
+      // Português do Brasil em todos os textos gerados pelo Flutter
+      // (ex.: "Ver licenças", "Fechar", descrições do TalkBack).
+      locale: const Locale('pt', 'BR'),
+      supportedLocales: const [Locale('pt', 'BR')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       initialRoute: AppRoutes.initial,
       routes: AppRoutes.routes,
     );
