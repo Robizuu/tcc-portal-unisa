@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/config/app_config.dart';
 import '../../core/navigation/portal_shortcut.dart';
+import '../../core/theme/app_theme.dart';
 import '../error/error_kind.dart';
 import '../error/portal_error_view.dart';
 import '../menu/login_help.dart';
@@ -76,52 +78,95 @@ class _PortalLayout extends StatelessWidget {
       );
     }
 
-    return Scaffold(
-      body: SafeArea(
-        child: Row(
+    final theme = Theme.of(context);
+
+    // Etapa 9: aparência das barras do sistema (ícones claros/escuros,
+    // sem a película sobre a navegação de 3 botões).
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTheme.systemUiStyle(theme),
+      child: Scaffold(
+        // As bordas que nenhuma barra cobre (ex.: a lateral dos botões do
+        // Android com o celular deitado) ficam da mesma cor da barra de abas.
+        backgroundColor: AppTheme.navigationColor(theme),
+        body: Column(
           children: [
-            // A estrutura da Row é SEMPRE [menu lateral ou vazio, WebView].
-            // Se o menu lateral fosse inserido/removido da lista, o Flutter
-            // poderia recriar o WebView ao girar a tela, recarregando a
-            // página e quebrando o RF02 (persistência na rotação).
-            if (showMenu && useRail)
-              PortalNavigationRail(
-                selectedIndex: selectedIndex,
-                onShortcut: (s) => _open(context, s.uri),
-                onMore: () =>
-                    showMoreSheet(context, onOpen: (u) => _open(context, u)),
-              )
-            else
-              const SizedBox.shrink(),
-            // Camadas, de baixo para cima: WebView → tela de erro (RF03) →
-            // aviso de lentidão → barra de progresso (RF04). A barra fica
-            // SOBRE o topo do portal, em vez de empurrá-lo para baixo: sem
-            // "pulo" no conteúdo quando ela aparece e some.
+            // Faixa atrás da barra de status: com a tela inteira desenhada
+            // pelo app (Android 15+), é ela que dá a cor do topo.
+            ColoredBox(
+              color: AppTheme.statusBarColor(theme),
+              child: SizedBox(
+                width: double.infinity,
+                height: MediaQuery.paddingOf(context).top,
+              ),
+            ),
             Expanded(
-              child: Stack(
-                children: [
-                  // A chave muda só se o WebView cair: aí o Flutter cria um
-                  // novo, aberto na última página vista. Em qualquer outra
-                  // situação (inclusive girar a tela) ele é preservado.
-                  PortalWebView(
-                    key: ValueKey(webViewGeneration),
-                    initialUrl: context.read<PortalController>().restoreUrl,
-                  ),
-                  const _ErrorLayer(),
-                  const _SlowLoadingLayer(),
-                  const Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    child: PortalProgressBar(),
-                  ),
-                ],
+              child: _content(
+                context,
+                selectedIndex,
+                webViewGeneration,
+                showMenu,
+                useRail,
               ),
             ),
           ],
         ),
+        bottomNavigationBar: bottomBar,
       ),
-      bottomNavigationBar: bottomBar,
+    );
+  }
+
+  /// Menu lateral (se houver) + camadas do portal.
+  Widget _content(
+    BuildContext context,
+    int selectedIndex,
+    int webViewGeneration,
+    bool showMenu,
+    bool useRail,
+  ) {
+    return SafeArea(
+      top: false,
+      child: Row(
+        children: [
+          // A estrutura da Row é SEMPRE [menu lateral ou vazio, WebView].
+          // Se o menu lateral fosse inserido/removido da lista, o Flutter
+          // poderia recriar o WebView ao girar a tela, recarregando a
+          // página e quebrando o RF02 (persistência na rotação).
+          if (showMenu && useRail)
+            PortalNavigationRail(
+              selectedIndex: selectedIndex,
+              onShortcut: (s) => _open(context, s.uri),
+              onMore: () =>
+                  showMoreSheet(context, onOpen: (u) => _open(context, u)),
+            )
+          else
+            const SizedBox.shrink(),
+          // Camadas, de baixo para cima: WebView → tela de erro (RF03) →
+          // aviso de lentidão → barra de progresso (RF04). A barra fica
+          // SOBRE o topo do portal, em vez de empurrá-lo para baixo: sem
+          // "pulo" no conteúdo quando ela aparece e some.
+          Expanded(
+            child: Stack(
+              children: [
+                // A chave muda só se o WebView cair: aí o Flutter cria um
+                // novo, aberto na última página vista. Em qualquer outra
+                // situação (inclusive girar a tela) ele é preservado.
+                PortalWebView(
+                  key: ValueKey(webViewGeneration),
+                  initialUrl: context.read<PortalController>().restoreUrl,
+                ),
+                const _ErrorLayer(),
+                const _SlowLoadingLayer(),
+                const Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: PortalProgressBar(),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 

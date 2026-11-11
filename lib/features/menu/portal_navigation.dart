@@ -63,22 +63,35 @@ class PortalNavigationRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return NavigationRail(
-      selectedIndex: selectedIndex,
-      labelType: NavigationRailLabelType.all,
-      onDestinationSelected: (i) => _select(i, onShortcut, onMore),
-      destinations: [
-        for (final s in MenuConfig.primary)
-          NavigationRailDestination(
-            icon: Icon(s.icon),
-            selectedIcon: Icon(s.selectedIcon),
-            label: Text(s.label),
+    // Com o celular deitado, a altura útil é pequena; com a fonte grande da
+    // acessibilidade, os rótulos crescem. Se os 5 itens não couberem, a
+    // barra ROLA, em vez de estourar ("bottom overflowed", bug encontrado ao
+    // girar o celular). Quando cabem, ocupa a altura toda, como antes.
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: IntrinsicHeight(
+            child: NavigationRail(
+              selectedIndex: selectedIndex,
+              labelType: NavigationRailLabelType.all,
+              onDestinationSelected: (i) => _select(i, onShortcut, onMore),
+              destinations: [
+                for (final s in MenuConfig.primary)
+                  NavigationRailDestination(
+                    icon: Icon(s.icon),
+                    selectedIcon: Icon(s.selectedIcon),
+                    label: Text(s.label),
+                  ),
+                const NavigationRailDestination(
+                  icon: Icon(Icons.more_horiz),
+                  label: Text('Mais'),
+                ),
+              ],
+            ),
           ),
-        const NavigationRailDestination(
-          icon: Icon(Icons.more_horiz),
-          label: Text('Mais'),
         ),
-      ],
+      ),
     );
   }
 }

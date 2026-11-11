@@ -14,6 +14,58 @@ void main() {
     return tester.pumpWidget(MaterialApp(home: Scaffold(body: child)));
   }
 
+  // Regressão do bug "bottom overflowed" ao girar o celular: a barra
+  // lateral não cabia na altura útil da tela deitada.
+  group('barra lateral em telas baixas', () {
+    Future<void> montarRail(WidgetTester tester, {double fonte = 1}) {
+      return tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(
+              size: const Size(800, 300),
+              textScaler: TextScaler.linear(fonte),
+            ),
+            child: Scaffold(
+              body: Row(
+                children: [
+                  PortalNavigationRail(
+                    selectedIndex: 0,
+                    onShortcut: (_) {},
+                    onMore: () {},
+                  ),
+                  const Expanded(child: SizedBox()),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('não estoura numa tela deitada baixa', (tester) async {
+      tester.view.physicalSize = const Size(800, 300);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await montarRail(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Mais'), findsOneWidget);
+    });
+
+    testWidgets('não estoura com fonte grande (acessibilidade)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 300);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await montarRail(tester, fonte: 1.5);
+
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('barra de navegação', () {
     testWidgets('exibe os atalhos principais e "Mais", com rótulos', (
       tester,

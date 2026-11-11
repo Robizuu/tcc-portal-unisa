@@ -1,0 +1,22 @@
+# Configuração da splash nativa (Etapa 9 / RF09).
+# Gerar: dart run flutter_native_splash:create
+#
+# A splash é NATIVA (desenhada pelo Android antes de o Flutter iniciar) e
+# some no primeiro quadro do app: não há espera artificial (RNF03).
+# As cores seguem o tema: azul do portal no modo claro, a cor de fundo
+# (surface) do tema escuro no modo escuro.
+flutter_native_splash:
+  color: "#105194"
+  color_dark: "#111318"
+  image: assets/icon/splash.png
+
+  # A partir do Android 12, o sistema SEMPRE mostra a própria splash (cor de
+  # fundo + ícone dentro de um círculo); só dá para escolher cor e imagem.
+  android_12:
+    color: "#105194"
+    color_dark: "#111318"
+    image: assets/icon/splash_android12.png
+
+  android: true
+  ios: true
+  web: false

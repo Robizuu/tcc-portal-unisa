@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/theme/app_theme.dart';
 
 /// Barra exibida nas telas de LOGIN, no lugar do menu de atalhos (RF06).
 ///
@@ -16,7 +17,8 @@ class LoginHelpBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Theme.of(context).colorScheme.surfaceContainer,
+      // Mesma cor da barra de abas: azul no claro, escura no escuro.
+      color: AppTheme.navigationColor(Theme.of(context)),
       child: SafeArea(
         top: false,
         child: Padding(
@@ -29,6 +31,9 @@ class LoginHelpBar extends StatelessWidget {
             heightFactor: 1,
             child: TextButton.icon(
               onPressed: onPressed,
+              style: TextButton.styleFrom(
+                foregroundColor: AppTheme.onNavigationColor(Theme.of(context)),
+              ),
               icon: const Icon(Icons.help_outline),
               label: const Text('Problemas para entrar?'),
             ),

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 import 'app.dart';
@@ -26,6 +27,12 @@ Future<void> main() async {
   // (ver PortalController._logNavigation) e o RNF01. Também reduz o ruído
   // do console, deixando visíveis só as linhas "[Portal]".
   PlatformInAppWebViewController.debugLoggingSettings.enabled = false;
+
+  // Etapa 9: o app desenha a tela inteira, por trás das barras do sistema.
+  // No Android 15+ isso já é obrigatório; aqui ativamos também do 8 ao 14,
+  // para o visual (topo azul, barra de abas até a borda) ser igual em todas
+  // as versões suportadas (RNF06).
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
   runApp(const PortalApp());
 }

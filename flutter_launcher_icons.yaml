@@ -1,0 +1,22 @@
+# Configuração do ícone do app (Etapa 9).
+# Gerar: dart run flutter_launcher_icons
+#
+# O ícone é um "U" branco sobre o azul do portal (#105194), desenhado pelo
+# script tool/gerar_icones.ps1. NÃO usa o logo da UNISA: o app não é oficial.
+flutter_launcher_icons:
+  android: true
+  ios: true
+  min_sdk_android: 26
+
+  # Ícone completo: Android antigo e iOS.
+  image_path: "assets/icon/icon.png"
+  # A App Store não aceita ícone com transparência.
+  remove_alpha_ios: true
+
+  # Ícone adaptativo (Android 8+): o launcher recorta no formato que quiser
+  # (círculo, quadrado arredondado...). O U fica na "zona segura" central.
+  adaptive_icon_background: "#105194"
+  adaptive_icon_foreground: "assets/icon/icon_foreground.png"
+  # Ícone temático (Android 13+): o sistema pinta o U nas cores do papel de
+  # parede quando o usuário ativa "ícones temáticos".
+  adaptive_icon_monochrome: "assets/icon/icon_foreground.png"
