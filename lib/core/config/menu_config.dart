@@ -24,7 +24,14 @@ abstract final class MenuConfig {
       label: 'Aulas',
       icon: Icons.school_outlined,
       selectedIcon: Icons.school,
-      url: 'https://digital.unisa.br/',
+      // Decisão de projeto (opção A): o atalho abre a lista de disciplinas
+      // do PORTAL, e não o Moodle direto. O portal faz o login único (SSO)
+      // no Moodle; indo direto a digital.unisa.br logo após o login, o
+      // Moodle ainda não tinha sessão e pedia login de novo.
+      // Alternativas descartadas: copiar o link de SSO do portal (scraping,
+      // contraria RNF01/RNF02) e redirecionar ao detectar o login do Moodle
+      // (opção C: funciona, mas a tela "pisca" e troca sozinha).
+      url: 'https://portalaluno.unisa.br/disciplinas-virtuais',
       patterns: [
         // O Moodle inteiro (disciplinas, aulas, vídeos)...
         UrlPattern('digital.unisa.br'),
@@ -75,10 +82,18 @@ abstract final class MenuConfig {
     ),
     PortalShortcut(
       label: 'Avaliações',
-      icon: Icons.quiz_outlined,
-      selectedIcon: Icons.quiz,
-      url: 'https://avalia.grupoa.com.br/Aluno',
-      patterns: [UrlPattern('avalia.grupoa.com.br')],
+      // fact_check (lista com marcações): o ícone "quiz" (quadrado com "?")
+      // parecia um ícone quebrado nos testes.
+      icon: Icons.fact_check_outlined,
+      selectedIcon: Icons.fact_check,
+      // Decisão de projeto (opção A), pelo mesmo motivo do atalho "Aulas": a
+      // página do portal faz o login único na plataforma de avaliações
+      // (avalia.grupoa.com.br).
+      url: 'https://portalaluno.unisa.br/avaliacoes',
+      patterns: [
+        UrlPattern('portalaluno.unisa.br', '/avaliacoes'),
+        UrlPattern('avalia.grupoa.com.br'),
+      ],
     ),
   ];
 

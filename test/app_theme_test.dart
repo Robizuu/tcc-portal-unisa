@@ -72,9 +72,12 @@ void main() {
   });
 
   group('barras do sistema', () {
-    test('topo azul no claro e escuro no escuro', () {
+    test('topo na mesma cor do rodapé (moldura contínua)', () {
       expect(AppTheme.statusBarColor(AppTheme.light), AppTheme.brandBlue);
-      expect(AppTheme.statusBarColor(AppTheme.dark), const Color(0xFF111318));
+      expect(AppTheme.statusBarColor(AppTheme.dark), const Color(0xFF1D2024));
+      for (final theme in [AppTheme.light, AppTheme.dark]) {
+        expect(AppTheme.statusBarColor(theme), AppTheme.navigationColor(theme));
+      }
     });
 
     test('ícones do topo sempre claros (fundo azul ou escuro)', () {

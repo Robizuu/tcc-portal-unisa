@@ -103,13 +103,13 @@ abstract final class AppTheme {
 
   /// Cor da faixa atrás da barra de status (horário, bateria).
   ///
-  /// - Claro: o azul do cabeçalho do portal, que continua "sem emenda".
-  /// - Escuro: a cor de fundo do tema; um topo azul destoaria do Moodle
-  ///   escuro.
-  static Color statusBarColor(ThemeData theme) =>
-      theme.brightness == Brightness.light
-      ? brandBlue
-      : theme.colorScheme.surface;
+  /// É a MESMA cor do rodapé (menu e botões do Android), formando uma
+  /// moldura contínua em volta do portal nos dois modos:
+  /// - Claro: o azul, que também continua o cabeçalho do portal.
+  /// - Escuro: o cinza-escuro do menu (#1D2024); um topo azul destoaria do
+  ///   Moodle escuro. (Antes usava o fundo #111318, que destoava do rodapé
+  ///   nos testes no POCO X6 Pro.)
+  static Color statusBarColor(ThemeData theme) => navigationColor(theme);
 
   /// Aparência das barras do sistema Android (topo e navegação).
   ///

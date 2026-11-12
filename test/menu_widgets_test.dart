@@ -64,6 +64,105 @@ void main() {
 
       expect(tester.takeException(), isNull);
     });
+
+    // Achados do teste no POCO: a barra rolava e os itens ficavam deslocados.
+    testWidgets('não rola (nenhuma área de rolagem)', (tester) async {
+      tester.view.physicalSize = const Size(800, 300);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await montarRail(tester);
+
+      expect(
+        find.descendant(
+          of: find.byType(PortalNavigationRail),
+          matching: find.byType(Scrollable),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('itens distribuídos e centralizados na altura', (tester) async {
+      tester.view.physicalSize = const Size(800, 400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await montarRail(tester);
+
+      // Mede a área tocável de cada item (InkWell), não o texto: o texto
+      // fica abaixo do ícone, deslocado do centro do próprio item.
+      Rect item(String rotulo) => tester.getRect(
+        find.ancestor(of: find.text(rotulo), matching: find.byType(InkWell)),
+      );
+      final barra = tester.getRect(find.byType(PortalNavigationRail));
+
+      // O item do meio ("Notas", 3º de 5) fica no centro vertical da barra.
+      expect((item('Notas').center.dy - barra.center.dy).abs(), lessThan(1));
+      // O primeiro e o último encostam nas bordas: distribuição simétrica.
+      expect(item('Início').top, closeTo(barra.top, 1));
+      expect(item('Mais').bottom, closeTo(barra.bottom, 1));
+      // Todos os itens têm a mesma altura (altura dividida igualmente).
+      expect(item('Início').height, closeTo(item('Mais').height, 1));
+    });
+
+    testWidgets('tocar num item da barra lateral abre o atalho', (
+      tester,
+    ) async {
+      PortalShortcut? escolhido;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Row(
+              children: [
+                PortalNavigationRail(
+                  selectedIndex: 0,
+                  onShortcut: (s) => escolhido = s,
+                  onMore: () {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Financeiro'));
+
+      expect(escolhido?.label, 'Financeiro');
+    });
+
+    testWidgets('o TalkBack identifica o item ativo', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Row(
+              children: [
+                PortalNavigationRail(
+                  selectedIndex: 2,
+                  onShortcut: (_) {},
+                  onMore: () {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      // O item é lido como um só elemento: rótulo + botão + selecionado
+      // + ação de toque (sem ela, o TalkBack não saberia que dá para tocar).
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Notas')),
+        isSemantics(
+          label: 'Notas',
+          isButton: true,
+          isSelected: true,
+          hasTapAction: true,
+        ),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Início')),
+        isSemantics(isSelected: false, hasTapAction: true),
+      );
+    });
   });
 
   group('barra de navegação', () {

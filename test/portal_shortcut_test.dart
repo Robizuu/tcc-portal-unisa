@@ -37,6 +37,8 @@ void main() {
       expect(aba('https://portalaluno.unisa.br/minha-area/fale-conosco'), mais);
       expect(aba('https://www.agendamentocoordenacaounisa.com/'), mais);
       expect(aba('https://avalia.grupoa.com.br/Aluno'), mais);
+      // Página do portal que leva às avaliações (decisão de projeto: opção A).
+      expect(aba('https://portalaluno.unisa.br/avaliacoes'), mais);
     });
 
     test('páginas fora dos atalhos não marcam nenhuma aba', () {
