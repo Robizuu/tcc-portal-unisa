@@ -17,39 +17,27 @@ import 'widgets/portal_progress_bar.dart';
 import 'widgets/portal_web_view.dart';
 import 'widgets/screen_insets.dart';
 
-/// Tela principal: exibe o portal acadêmico dentro do WebView.
-///
-/// Responsabilidade desta classe: MONTAR a tela e criar o
-/// [PortalController]. A lógica fica no controller, os detalhes do WebView
-/// em [PortalWebView] e o menu em features/menu/.
+/// Tela principal: o portal dentro do WebView, com o menu de navegação.
 class PortalPage extends StatelessWidget {
   const PortalPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // O Provider cria o controller junto com a tela e chama dispose()
-    // automaticamente quando a tela sai da árvore de widgets.
+    // Cria o controller junto com a tela; start() verifica a conexão e
+    // passa a acompanhar a rede.
     return ChangeNotifierProvider(
-      // start(): verifica a conexão ao abrir (RF09) e passa a acompanhar
-      // a rede para a reconexão automática (RF03).
       create: (_) => PortalController()..start(),
-      // RF01: intercepta o botão voltar antes que ele feche o app.
       child: const PortalBackHandler(child: _PortalLayout()),
     );
   }
 }
 
-/// Layout da tela, que se adapta a três situações (RF06):
+/// Layout da tela. A navegação exibida depende da situação:
 ///
-/// | Situação                         | Navegação exibida               |
-/// |----------------------------------|---------------------------------|
-/// | tela de login                    | botão "Problemas para entrar?"  |
-/// | celular em pé (< 600dp)          | barra inferior                  |
-/// | celular deitado / tablet         | barra lateral                   |
-/// | teclado aberto                   | nenhuma (libera espaço)         |
-///
-/// Não há AppBar: o cabeçalho do próprio portal já identifica o app, e uma
-/// AppBar somada à barra inferior apertaria demais o conteúdo.
+/// - tela de login: barra "Problemas para entrar?";
+/// - celular em pé: barra inferior;
+/// - celular deitado ou tablet: barra lateral;
+/// - teclado aberto: nenhuma.
 class _PortalLayout extends StatelessWidget {
   const _PortalLayout();
 
@@ -81,18 +69,15 @@ class _PortalLayout extends StatelessWidget {
 
     final theme = Theme.of(context);
 
-    // Etapa 9: aparência das barras do sistema (ícones claros/escuros,
-    // sem a película sobre a navegação de 3 botões).
+    // Aparência das barras do sistema.
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: AppTheme.systemUiStyle(theme),
       child: Scaffold(
-        // As bordas que nenhuma barra cobre (ex.: a lateral dos botões do
-        // Android com o celular deitado) ficam da mesma cor da barra de abas.
+        // Bordas não cobertas por barras ficam na cor do menu.
         backgroundColor: AppTheme.navigationColor(theme),
         body: Column(
           children: [
-            // Faixa atrás da barra de status: com a tela inteira desenhada
-            // pelo app (Android 15+), é ela que dá a cor do topo.
+            // Faixa colorida atrás da barra de status.
             ColoredBox(
               color: AppTheme.statusBarColor(theme),
               child: SizedBox(
@@ -116,7 +101,8 @@ class _PortalLayout extends StatelessWidget {
     );
   }
 
-  /// Menu lateral (se houver) + camadas do portal.
+  /// Conteúdo da tela: faixas laterais, menu lateral (se houver) e as
+  /// camadas do portal.
   Widget _content(
     BuildContext context,
     int selectedIndex,
@@ -127,8 +113,7 @@ class _PortalLayout extends StatelessWidget {
     final media = MediaQuery.of(context);
     final navigationColor = AppTheme.navigationColor(Theme.of(context));
 
-    // Celular deitado: o menu fica no "embaixo" FÍSICO do aparelho, como a
-    // barra de 3 botões do Android (ver screen_insets.dart).
+    // Lado do menu lateral: o "embaixo" físico do aparelho.
     final cutouts = cutoutDepths(media.size, media.displayFeatures);
     final railSide = physicalBottomSide(
       cutoutLeft: cutouts.left,
@@ -145,8 +130,7 @@ class _PortalLayout extends StatelessWidget {
           )
         : null;
 
-    // Faixas laterais que o sistema reserva (câmera, botões do Android):
-    // na cor do menu, completando a moldura azul (claro) ou escura (escuro).
+    // Faixa lateral reservada pelo sistema (câmera, botões), na cor do menu.
     Widget strip(double width) => ColoredBox(
       color: navigationColor,
       child: SizedBox(width: width, height: double.infinity),
@@ -154,34 +138,28 @@ class _PortalLayout extends StatelessWidget {
 
     return SafeArea(
       top: false,
-      // As laterais são tratadas pelas faixas acima, e não pelo SafeArea.
+      // As laterais são ocupadas pelas faixas.
       left: false,
       right: false,
-      // Remove o espaço lateral já ocupado pelas faixas, para a barra
-      // lateral e a tela de erro não o somarem de novo.
+      // Evita que o menu e a tela de erro somem o espaço lateral de novo.
       child: MediaQuery.removePadding(
         context: context,
         removeLeft: true,
         removeRight: true,
         child: Row(
           children: [
-            // A estrutura da Row é SEMPRE [faixa, menu ou vazio, WebView,
-            // menu ou vazio, faixa], com o WebView sempre na mesma posição.
-            // Se ele mudasse de posição na lista, o Flutter poderia recriá-lo
-            // ao girar a tela, recarregando a página e quebrando o RF02.
+            // Estrutura fixa [faixa, menu?, WebView, menu?, faixa]: o WebView
+            // fica sempre na mesma posição e não é recriado ao girar a tela.
             strip(media.padding.left),
             (railSide == RailSide.left ? rail : null) ??
                 const SizedBox.shrink(),
-            // Camadas, de baixo para cima: WebView → tela de erro (RF03) →
-            // aviso de lentidão → barra de progresso (RF04). A barra fica
-            // SOBRE o topo do portal, em vez de empurrá-lo para baixo: sem
-            // "pulo" no conteúdo quando ela aparece e some.
+            // Camadas, de baixo para cima: WebView, tela de erro, aviso de
+            // lentidão e barra de progresso.
             Expanded(
               child: Stack(
                 children: [
-                  // A chave muda só se o WebView cair: aí o Flutter cria um
-                  // novo, aberto na última página vista. Em qualquer outra
-                  // situação (inclusive girar a tela) ele é preservado.
+                  // A chave só muda se o WebView cair; então ele é recriado
+                  // na última página vista.
                   PortalWebView(
                     key: ValueKey(webViewGeneration),
                     initialUrl: context.read<PortalController>().restoreUrl,
@@ -206,12 +184,13 @@ class _PortalLayout extends StatelessWidget {
     );
   }
 
-  /// Abre um atalho e avisa o aluno se ele saiu do app ou falhou.
+  /// Abre um atalho e mostra o aviso correspondente.
   Future<void> _open(BuildContext context, Uri url) async {
     final outcome = await context.read<PortalController>().openShortcut(url);
     if (context.mounted) showNavigationFeedback(context, outcome);
   }
 
+  /// Abre a folha de ajuda do login.
   void _openLoginHelp(BuildContext context) {
     showLoginHelpSheet(
       context,
@@ -221,7 +200,7 @@ class _PortalLayout extends StatelessWidget {
   }
 }
 
-/// Camada da tela de erro (RF03): só aparece quando há erro.
+/// Camada da tela de erro: aparece apenas quando há erro.
 class _ErrorLayer extends StatelessWidget {
   const _ErrorLayer();
 
@@ -237,7 +216,7 @@ class _ErrorLayer extends StatelessWidget {
       child: PortalErrorView(
         kind: error,
         onRetry: () => _retry(context),
-        // Atendimento só faz sentido quando o problema é da instituição.
+        // "Agendar atendimento" apenas no erro do servidor.
         onSupport: error == PortalErrorKind.serverError
             ? () => controller.openShortcut(Uri.parse(AppConfig.supportUrl))
             : null,
@@ -246,8 +225,8 @@ class _ErrorLayer extends StatelessWidget {
   }
 }
 
-/// Camada do aviso de lentidão: só aparece se a página passar de
-/// [PortalController.slowLoadThreshold] sem terminar de carregar.
+/// Camada do aviso de lentidão: aparece quando o carregamento passa de
+/// [PortalController.slowLoadThreshold].
 class _SlowLoadingLayer extends StatelessWidget {
   const _SlowLoadingLayer();
 
@@ -265,7 +244,7 @@ class _SlowLoadingLayer extends StatelessWidget {
   }
 }
 
-/// "Tentar novamente": se continuar sem rede, avisa em vez de falhar calado.
+/// Ação "Tentar novamente"; avisa se o celular continua sem rede.
 Future<void> _retry(BuildContext context) async {
   final retried = await context.read<PortalController>().retry();
   if (!retried && context.mounted) {

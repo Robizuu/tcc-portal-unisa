@@ -1,0 +1,7 @@
+# Modelo da configuração da chave de assinatura de release.
+# Copie este arquivo para android/key.properties e preencha a senha.
+# O arquivo key.properties não é enviado ao Git.
+storePassword=SUA_SENHA
+keyPassword=SUA_SENHA
+keyAlias=portal_unisa
+storeFile=D:/DEV/chaves/portal_unisa.jks

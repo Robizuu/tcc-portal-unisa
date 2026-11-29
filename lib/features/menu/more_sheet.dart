@@ -3,10 +3,9 @@ import 'package:flutter/material.dart';
 import '../../core/config/app_config.dart';
 import '../../core/config/menu_config.dart';
 
-/// Folha "Mais" com os atalhos secundários (RF06).
+/// Abre a folha "Mais", com os atalhos secundários (RF06).
 ///
-/// Usa um "modal bottom sheet" do Material Design 3: surge de baixo, perto
-/// do polegar, e fecha arrastando para baixo ou tocando fora.
+/// [onOpen] é chamado com o endereço escolhido, depois de a folha fechar.
 Future<void> showMoreSheet(
   BuildContext context, {
   required ValueChanged<Uri> onOpen,
@@ -15,7 +14,7 @@ Future<void> showMoreSheet(
     context: context,
     showDragHandle: true,
     builder: (sheetContext) {
-      // Fecha a folha ANTES de navegar, para o aluno ver a página abrindo.
+      // Fecha a folha e abre o endereço.
       void open(Uri uri) {
         Navigator.of(sheetContext).pop();
         onOpen(uri);
@@ -33,7 +32,7 @@ Future<void> showMoreSheet(
                 title: Text(s.label),
                 onTap: () => open(s.uri),
               ),
-            // Só aparece quando a URL oficial for conhecida (ver AppConfig).
+            // Aparece apenas quando a URL estiver configurada.
             if (recoveryUrl != null)
               ListTile(
                 leading: const Icon(Icons.lock_reset),
@@ -56,10 +55,8 @@ Future<void> showMoreSheet(
   );
 }
 
-/// Diálogo "Sobre": deixa claro que o app NÃO é oficial e lista as
-/// licenças de software de terceiros (botão "Ver licenças", gerado pelo
-/// Flutter a partir dos pacotes usados, uma exigência das licenças
-/// open source).
+/// Diálogo "Sobre": informa que o app não é oficial e lista as licenças dos
+/// pacotes utilizados.
 void showAppAboutDialog(BuildContext context) {
   showAboutDialog(
     context: context,

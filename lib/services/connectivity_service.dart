@@ -3,23 +3,17 @@ import 'package:flutter/services.dart';
 
 /// Consulta o estado da rede do celular (RF03, RF09), via connectivity_plus.
 ///
-/// Limitação importante: o pacote informa se o Wi-Fi ou os dados móveis
-/// estão LIGADOS, e não se há acesso real à internet. Um Wi-Fi de hotel
-/// sem login aparece como "conectado". Por isso este serviço nunca decide
-/// sozinho se há erro: ele só complementa o erro informado pelo WebView
-/// (ver features/error/error_kind.dart).
-///
-/// Fica numa classe própria para que os testes usem uma versão falsa.
+/// Informa se há uma rede ligada (Wi-Fi, dados móveis...), e não se ela tem
+/// acesso real à internet.
 class ConnectivityService {
   const ConnectivityService();
 
-  /// Se há alguma rede ligada (Wi-Fi, dados móveis, cabo, VPN...).
+  /// Diz se há alguma rede ligada.
   Future<bool> hasNetwork() async {
     try {
       return _isConnected(await Connectivity().checkConnectivity());
     } on PlatformException {
-      // Se não der para consultar, assume que há rede: o pior caso é
-      // mostrar "falha de conexão" em vez de "sem internet".
+      // Sem como consultar, considera que há rede.
       return true;
     }
   }

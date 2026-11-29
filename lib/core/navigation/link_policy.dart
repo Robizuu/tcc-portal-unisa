@@ -1,46 +1,32 @@
-/// Regras que decidem ONDE cada link é aberto (RF08).
+/// Regras que decidem onde cada link é aberto (RF08).
 ///
-/// São funções puras (sem WebView, sem Flutter): podem ser testadas com
-/// testes de unidade (test/link_policy_test.dart) e documentadas no TCC
-/// como uma tabela de decisão:
-///
-/// | Endereço                                   | Onde abre                 |
-/// |--------------------------------------------|---------------------------|
-/// | http(s) de domínio permitido               | dentro do app (WebView)   |
-/// | http(s) de outro domínio                   | fora do app               |
-/// | tel:, mailto:, zoomus: e outros esquemas   | fora do app               |
-/// | about:, data:, blob:, javascript:          | dentro do app (internos)  |
-///
-/// "Fora do app" significa: o app nativo do serviço, quando houver um
-/// (ex.: Zoom), ou o navegador padrão.
+/// - http(s) de domínio permitido: dentro do app.
+/// - http(s) de outro domínio: fora do app.
+/// - tel:, mailto:, zoomus: e outros esquemas: fora do app.
+/// - about:, data:, blob:, javascript: (internos do navegador): dentro do app.
 library;
 
 import '../config/app_config.dart';
 
 /// Onde um link deve ser aberto.
 enum LinkTarget {
-  /// Carregar no WebView do próprio app.
+  /// No WebView do app.
   inApp,
 
-  /// Entregar ao Android (app nativo do serviço ou navegador).
+  /// Fora do app (app do serviço ou navegador).
   outsideApp,
 }
 
-/// Esquemas que o próprio navegador usa internamente (páginas em branco,
-/// arquivos gerados por scripts, imagens embutidas). Não são "links
-/// externos" e precisam continuar no WebView.
+/// Esquemas usados internamente pelo navegador.
 const Set<String> _internalSchemes = {'about', 'data', 'blob', 'javascript'};
 
-/// Diz se [host] pertence a algum domínio da lista.
+/// Diz se [host] pertence a algum domínio da lista (o próprio domínio ou um
+/// subdomínio).
 ///
-/// Vale o domínio exato e seus subdomínios: 'portalaluno.unisa.br' pertence
-/// a 'unisa.br'. A comparação exige o ponto antes do domínio, para que
-/// endereços parecidos NÃO passem (segurança):
-/// - 'notunisa.br' termina com 'unisa.br', mas é outro domínio;
-/// - 'unisa.br.golpe.com' contém 'unisa.br', mas pertence a 'golpe.com'.
+/// Exige o ponto antes do domínio: 'notunisa.br' e 'unisa.br.golpe.com' não
+/// pertencem a 'unisa.br'.
 bool isHostInDomains(String host, List<String> domains) {
-  // Domínios não diferenciam maiúsculas; um ponto final ("unisa.br.") é
-  // uma forma válida, porém rara, de escrever o mesmo domínio.
+  // Ignora maiúsculas e um eventual ponto final ("unisa.br.").
   final normalized = host.toLowerCase().replaceFirst(RegExp(r'\.$'), '');
   if (normalized.isEmpty) return false;
 
@@ -64,13 +50,12 @@ LinkTarget decideLinkTarget(
         : LinkTarget.outsideApp;
   }
 
-  // tel:, mailto:, zoomus:, intent:, market: etc. são feitos para outros
-  // apps; o WebView não sabe abri-los (daria "ERR_UNKNOWN_URL_SCHEME").
+  // Esquemas de outros apps (tel:, mailto:, zoomus:...).
   return LinkTarget.outsideApp;
 }
 
-/// Diz se [uri] deve tentar primeiro o app nativo do serviço (ex.: Zoom),
-/// antes do navegador.
+/// Diz se [uri] deve abrir primeiro no app do serviço (ex.: Zoom) em vez do
+/// navegador.
 bool prefersNativeApp(
   Uri uri, {
   List<String> nativeAppDomains = AppConfig.nativeAppDomains,

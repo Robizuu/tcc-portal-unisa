@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Diálogo "Deseja sair do aplicativo?" (RF01).
+/// Exibe o diálogo "Sair do aplicativo?" (RF01).
 ///
-/// Heurística de Nielsen nº 3 – "Controle e liberdade do usuário": um toque
-/// acidental no voltar não deve fechar o app sem aviso (era o BUG-01).
-///
-/// Retorna `true` se o usuário confirmou a saída. Fechar o diálogo tocando
-/// fora dele ou apertando voltar de novo conta como "não sair".
+/// Retorna `true` se o usuário confirmar. Tocar fora do diálogo ou apertar
+/// voltar conta como "não sair".
 Future<bool> showExitConfirmationDialog(BuildContext context) async {
   final confirmed = await showDialog<bool>(
     context: context,
@@ -15,8 +12,6 @@ Future<bool> showExitConfirmationDialog(BuildContext context) async {
       title: const Text('Sair do aplicativo?'),
       content: const Text('Você pode voltar ao portal a qualquer momento.'),
       actions: [
-        // Material Design 3: a ação que NÃO destrói nada fica à esquerda,
-        // e a ação principal (confirmar) fica à direita.
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
           child: const Text('Cancelar'),

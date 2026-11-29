@@ -5,11 +5,7 @@ import 'core/config/app_config.dart';
 import 'core/routes/app_routes.dart';
 import 'core/theme/app_theme.dart';
 
-/// Widget raiz: define tema, rotas e configurações globais.
-///
-/// Fica separado do main.dart para manter cada arquivo com uma única
-/// responsabilidade: o main() cuida da inicialização de plataforma (plugins,
-/// depuração) e este widget cuida só da configuração visual e das rotas.
+/// Widget raiz: define tema, idioma e rotas do aplicativo.
 class PortalApp extends StatelessWidget {
   const PortalApp({super.key});
 
@@ -20,10 +16,9 @@ class PortalApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      // Acompanha o tema claro/escuro do sistema do usuário.
+      // Segue o modo claro/escuro do celular.
       themeMode: ThemeMode.system,
-      // Português do Brasil em todos os textos gerados pelo Flutter
-      // (ex.: "Ver licenças", "Fechar", descrições do TalkBack).
+      // Textos do próprio Flutter (diálogos, TalkBack) em português.
       locale: const Locale('pt', 'BR'),
       supportedLocales: const [Locale('pt', 'BR')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,

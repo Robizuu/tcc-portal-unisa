@@ -30,11 +30,18 @@ flutter pub get
 flutter run
 ```
 
-Testes automatizados:
+## Como gerar o APK de release
+
+1. Crie uma chave de assinatura (fora da pasta do projeto) com o `keytool` do JDK.
+2. Copie `android/key.properties.example` para `android/key.properties` e
+   preencha a senha e o caminho da chave. Esse arquivo não é enviado ao Git.
+3. Gere o APK:
 
 ```bash
-flutter test
+flutter build apk --release
 ```
+
+O arquivo fica em `build/app/outputs/flutter-apk/app-release.apk`.
 
 > **Windows:** se o projeto estiver numa unidade diferente do cache do Flutter
 > (ex.: projeto em `D:` e cache em `C:`), o build do Android exige
@@ -53,8 +60,6 @@ lib/
     portal/            tela do WebView, controller e widgets
     error/             telas de erro
     menu/              menu nativo com atalhos
-    splash/            tela inicial
-test/                  testes de unidade e widget tests
 ```
 
 ## Dependências principais
@@ -62,9 +67,10 @@ test/                  testes de unidade e widget tests
 | Pacote | Uso |
 |---|---|
 | flutter_inappwebview 6.2.0-beta.3 | WebView (beta: a versão estável não compila com o AGP 9) |
-| connectivity_plus | Detecção de ausência de internet |
-| url_launcher | Abertura de links externos |
-| provider | Gerenciamento de estado com ChangeNotifier |
+| connectivity_plus 7.3.1 | Detecção de ausência de internet |
+| url_launcher 6.3.2 | Abertura de links externos (Zoom, navegador, telefone, e-mail) |
+| provider 6.1.5+1 | Gerenciamento de estado com ChangeNotifier |
+| flutter_localizations | Textos do Flutter em português |
 
 ## Convenção de commits
 
@@ -74,5 +80,4 @@ português, citando o requisito quando houver:
 ```
 feat(portal): adiciona barra de progresso (RF04)
 fix(portal): intercepta botão voltar (BUG-01, RF01)
-test(core): valida domínios permitidos
 ```

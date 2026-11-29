@@ -3,12 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/config/app_config.dart';
 import '../../core/theme/app_theme.dart';
 
-/// Barra exibida nas telas de LOGIN, no lugar do menu de atalhos (RF06).
-///
-/// Responde aos 44% de reclamações sobre falha de login. A causa provável
-/// está no servidor da instituição (fora do escopo), então o app não tenta
-/// "consertar" o login: ele COMUNICA melhor e oferece caminhos alternativos.
-/// Heurística nº 9: ajudar o usuário a reconhecer e se recuperar de erros.
+/// Barra "Problemas para entrar?", exibida nas telas de login no lugar do
+/// menu de atalhos (RF06).
 class LoginHelpBar extends StatelessWidget {
   const LoginHelpBar({super.key, required this.onPressed});
 
@@ -17,16 +13,12 @@ class LoginHelpBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      // Mesma cor da barra de abas: azul no claro, escura no escuro.
       color: AppTheme.navigationColor(Theme.of(context)),
       child: SafeArea(
         top: false,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
-          // `heightFactor: 1`: o Center ocupa só a altura do botão.
-          // Sem isso, ele se expande para todo o espaço disponível, e como
-          // bottomNavigationBar o Scaffold oferece até a tela INTEIRA; a
-          // barra cobria o formulário de login (bug do CT-RF06-06).
+          // heightFactor: 1 limita a altura da barra à altura do botão.
           child: Center(
             heightFactor: 1,
             child: TextButton.icon(
@@ -44,10 +36,10 @@ class LoginHelpBar extends StatelessWidget {
   }
 }
 
-/// Folha de ajuda para o login.
+/// Abre a folha de ajuda para o login.
 ///
 /// [onRetry] recarrega a página; [onOpen] abre um endereço (recuperação de
-/// senha, atendimento).
+/// senha ou atendimento).
 Future<void> showLoginHelpSheet(
   BuildContext context, {
   required VoidCallback onRetry,
@@ -73,8 +65,6 @@ Future<void> showLoginHelpSheet(
                 children: [
                   Text('Problemas para entrar?', style: textTheme.titleLarge),
                   const SizedBox(height: 8),
-                  // Transparência (RNF01): o aluno sabe que o app não vê os
-                  // dados digitados no login.
                   Text(
                     'O acesso é feito diretamente no sistema da UNISA. '
                     'Este aplicativo não vê nem armazena seu RA ou sua senha.',

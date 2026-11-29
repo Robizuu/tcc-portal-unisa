@@ -2,15 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../portal_controller.dart';
 
-/// Avisa o aluno quando um link sai do app ou não pode ser aberto.
-///
-/// Heurística de Nielsen nº 1 (visibilidade do status do sistema): sem
-/// esta mensagem, o toque num link do Zoom pareceria "não fazer nada"
-/// enquanto o outro app abre, e o aluno tocaria de novo.
-/// Heurística nº 9 (ajudar a reconhecer e corrigir erros): se não houver
-/// app capaz de abrir o link, a mensagem diz o que fazer.
-///
-/// Usada pelo WebView (links do portal) e pelo menu nativo (atalhos).
+/// Mostra uma mensagem rápida (SnackBar) quando um link abre fora do app ou
+/// não pode ser aberto.
 void showNavigationFeedback(BuildContext context, NavigationOutcome outcome) {
   final message = switch (outcome) {
     NavigationOutcome.loadInApp => null,

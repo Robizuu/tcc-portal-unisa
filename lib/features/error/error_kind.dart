@@ -1,26 +1,16 @@
 /// Classificação dos erros de carregamento do portal (RF03).
 ///
-/// Funções puras: testadas em test/error_kind_test.dart e documentáveis no
-/// TCC como tabela de decisão:
-///
-/// | Celular tem rede? | Erro informado pelo WebView        | Tipo exibido        |
-/// |-------------------|------------------------------------|---------------------|
-/// | não               | qualquer erro de rede              | sem internet        |
-/// | sim               | certificado/SSL inválido           | conexão não segura  |
-/// | sim               | DNS, tempo esgotado, recusa etc.   | falha de conexão    |
-/// | sim               | resposta inválida do servidor      | erro do servidor    |
-/// | —                 | HTTP 5xx                           | erro do servidor    |
-/// | —                 | HTTP 4xx (ex.: 404)                | nenhum (o portal mostra a página dele) |
-/// | —                 | navegação cancelada                | nenhum              |
+/// - Sem rede ligada: "sem internet".
+/// - Certificado/SSL inválido: "conexão não segura".
+/// - DNS, tempo esgotado, conexão recusada: "falha de conexão".
+/// - Resposta inválida do servidor ou HTTP 5xx: "erro do servidor".
+/// - HTTP 4xx e navegação cancelada: nenhuma tela de erro.
 library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
-/// Tipos de erro exibidos ao aluno, com os textos da tela de erro.
-///
-/// Os textos seguem a heurística nº 9 de Nielsen: dizem O QUE aconteceu,
-/// de QUEM é o problema e O QUE fazer, sem jargão técnico.
+/// Tipos de erro exibidos ao aluno, com ícone, título e mensagem.
 enum PortalErrorKind {
   noInternet(
     icon: Icons.wifi_off,
@@ -78,7 +68,7 @@ final Set<WebResourceErrorType> _securityErrors = {
   WebResourceErrorType.CLIENT_CERTIFICATE_REQUIRED,
 };
 
-/// Erros que, por si só, já indicam ausência de internet.
+/// Erros que já indicam, por si só, ausência de internet.
 final Set<WebResourceErrorType> _offlineErrors = {
   WebResourceErrorType.NOT_CONNECTED_TO_INTERNET,
   WebResourceErrorType.NETWORK_CONNECTION_LOST,
@@ -86,19 +76,15 @@ final Set<WebResourceErrorType> _offlineErrors = {
   WebResourceErrorType.DATA_NOT_ALLOWED,
 };
 
-/// Classifica um erro do WebView na PÁGINA PRINCIPAL.
+/// Classifica um erro de rede da página principal.
 ///
-/// [hasNetwork] vem do connectivity_plus: diz se o Wi-Fi ou os dados móveis
-/// estão ligados. Não garante que haja internet (um Wi-Fi sem internet
-/// conta como "ligado"), por isso o tipo do erro também é considerado.
-///
-/// Retorna `null` quando o erro não deve gerar tela de erro.
+/// [hasNetwork]: se o celular tem alguma rede ligada. Retorna `null` quando
+/// o erro não deve gerar tela de erro.
 PortalErrorKind? classifyWebError(
   WebResourceErrorType type, {
   required bool hasNetwork,
 }) {
-  // Navegação cancelada (ex.: o aluno tocou em outro link antes de a
-  // página terminar de carregar). Não é um erro do ponto de vista dele.
+  // Navegação cancelada (ex.: outro link tocado antes do fim do carregamento).
   if (type == WebResourceErrorType.CANCELLED) return null;
 
   if (!hasNetwork || _offlineErrors.contains(type)) {
@@ -111,12 +97,10 @@ PortalErrorKind? classifyWebError(
   return PortalErrorKind.connectionFailed;
 }
 
-/// Classifica uma resposta HTTP de erro na PÁGINA PRINCIPAL.
+/// Classifica uma resposta HTTP de erro da página principal.
 ///
-/// Só os erros 5xx (500, 502, 503, 504…) viram tela de erro: indicam falha
-/// no servidor. Os 4xx (ex.: 404, página não encontrada) são respondidos
-/// com uma página do próprio portal, que tem menu e links úteis; trocá-la
-/// pela nossa tela esconderia essa informação.
+/// Só os códigos 5xx geram tela de erro; nos 4xx (ex.: 404), o portal exibe
+/// a própria página.
 PortalErrorKind? classifyHttpError(int? statusCode) {
   if (statusCode == null || statusCode < 500) return null;
   return PortalErrorKind.serverError;

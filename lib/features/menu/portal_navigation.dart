@@ -4,13 +4,9 @@ import '../../core/config/menu_config.dart';
 import '../../core/navigation/portal_shortcut.dart';
 import '../../core/theme/app_theme.dart';
 
-/// Barra de navegação INFERIOR (celular em pé), padrão Material Design 3 (RF06).
+/// Barra de navegação inferior, usada com o celular em pé (RF06).
 ///
-/// Complementa o menu lateral do próprio portal (o "☰"), sem duplicá-lo:
-/// traz só as áreas mais usadas, a um toque, sempre visíveis.
-///
-/// O widget não sabe nada de WebView: recebe a aba ativa e avisa os toques
-/// por callbacks. Assim pode ser testado isoladamente.
+/// Recebe a aba ativa e avisa os toques por callbacks.
 class PortalNavigationBar extends StatelessWidget {
   const PortalNavigationBar({
     super.key,
@@ -27,8 +23,7 @@ class PortalNavigationBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return NavigationBar(
       selectedIndex: selectedIndex,
-      // Rótulos sempre visíveis: ícones sozinhos são ambíguos
-      // (heurística nº 6, "reconhecer em vez de lembrar").
+      // Rótulos sempre visíveis.
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       onDestinationSelected: (i) => _select(i, onShortcut, onMore),
       destinations: [
@@ -47,18 +42,11 @@ class PortalNavigationBar extends StatelessWidget {
   }
 }
 
-/// Barra de navegação LATERAL (celular deitado, tablet) (RF06).
+/// Barra de navegação lateral, usada com o celular deitado ou em tablets
+/// (RF06).
 ///
-/// Mesmos destinos e cores da barra inferior; não rouba altura do conteúdo,
-/// que é o recurso escasso com o celular na horizontal. Fica sempre no
-/// "embaixo" físico do aparelho (ver screen_insets.dart).
-///
-/// Por que não o `NavigationRail` pronto do Flutter: nele cada item tem
-/// altura fixa; com o celular deitado os 5 itens não cabiam ("bottom
-/// overflowed") e, com rolagem, ficavam deslocados e roláveis (achados nos
-/// testes no POCO X6 Pro). Aqui a altura é DIVIDIDA igualmente entre os
-/// itens: ficam sempre distribuídos e centralizados, sem rolagem; se faltar
-/// espaço (fonte grande), encolhem em vez de estourar.
+/// Tem os mesmos itens e cores da barra inferior. A altura é dividida
+/// igualmente entre os itens; se faltar espaço, eles encolhem.
 class PortalNavigationRail extends StatelessWidget {
   const PortalNavigationRail({
     super.key,
@@ -71,7 +59,7 @@ class PortalNavigationRail extends StatelessWidget {
   final ValueChanged<PortalShortcut> onShortcut;
   final VoidCallback onMore;
 
-  /// Largura da barra (a mesma do NavigationRail do Material 3).
+  /// Largura da barra.
   static const double width = 80;
 
   @override
@@ -104,8 +92,7 @@ class PortalNavigationRail extends StatelessWidget {
   }
 }
 
-/// Um item da barra lateral: cápsula com o ícone + rótulo, nas cores do
-/// tema (as mesmas da barra inferior).
+/// Item da barra lateral: ícone dentro de uma cápsula e rótulo abaixo.
 class _RailItem extends StatelessWidget {
   const _RailItem({
     required this.label,
@@ -128,8 +115,7 @@ class _RailItem extends StatelessWidget {
     final scheme = theme.colorScheme;
     final label = theme.textTheme.labelMedium!;
 
-    // Cores do tema; no modo escuro (sem cores próprias) usa as padrão do
-    // Material 3 para a navegação.
+    // Cores do tema, com as cores padrão do Material 3 como alternativa.
     final indicator = rail.indicatorColor ?? scheme.secondaryContainer;
     final iconColor = selected
         ? rail.selectedIconTheme?.color ?? scheme.onSecondaryContainer
@@ -143,9 +129,7 @@ class _RailItem extends StatelessWidget {
         : rail.unselectedLabelTextStyle ??
               label.copyWith(color: scheme.onSurfaceVariant);
 
-    // MergeSemantics: o TalkBack lê o item como UMA coisa só ("Notas, botão,
-    // selecionado, toque duas vezes para ativar"), juntando o rótulo, o
-    // estado e a ação de toque, como numa barra de navegação nativa.
+    // O TalkBack lê o item como um único botão, com rótulo e estado.
     return MergeSemantics(
       child: Semantics(
         button: true,
@@ -153,8 +137,7 @@ class _RailItem extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Center(
-            // scaleDown: se faltar altura (fonte grande), o item encolhe
-            // em vez de estourar; com espaço sobrando, fica no tamanho normal.
+            // Reduz o item se não houver altura suficiente.
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Column(
@@ -185,10 +168,7 @@ class _RailItem extends StatelessWidget {
   }
 }
 
-/// Toque numa aba: atalho principal ou "Mais" (sempre a última).
-///
-/// Tocar na aba que já está ativa abre de novo a página inicial daquela
-/// seção, que é o comportamento padrão dos apps Android.
+/// Trata o toque numa aba: abre o atalho ou, na última aba, o "Mais".
 void _select(
   int index,
   ValueChanged<PortalShortcut> onShortcut,

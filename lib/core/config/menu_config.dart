@@ -3,15 +3,8 @@ import 'package:flutter/material.dart';
 import '../navigation/portal_shortcut.dart';
 
 /// Atalhos do menu nativo (RF06).
-///
-/// Como o [AppConfig], concentra dados que dependem da instituição: se uma
-/// URL do portal mudar, só este arquivo é alterado (RNF05).
-///
-/// A escolha dos atalhos veio das áreas mais acessadas pelos alunos. As
-/// URLs foram coletadas no log de navegação do próprio app.
 abstract final class MenuConfig {
-  /// Abas fixas da barra de navegação. O Material Design 3 recomenda de 3 a
-  /// 5 destinos; são 4 + a aba "Mais".
+  /// Abas fixas da barra de navegação (a aba "Mais" é acrescentada no fim).
   static const List<PortalShortcut> primary = [
     PortalShortcut(
       label: 'Início',
@@ -24,18 +17,12 @@ abstract final class MenuConfig {
       label: 'Aulas',
       icon: Icons.school_outlined,
       selectedIcon: Icons.school,
-      // Decisão de projeto (opção A): o atalho abre a lista de disciplinas
-      // do PORTAL, e não o Moodle direto. O portal faz o login único (SSO)
-      // no Moodle; indo direto a digital.unisa.br logo após o login, o
-      // Moodle ainda não tinha sessão e pedia login de novo.
-      // Alternativas descartadas: copiar o link de SSO do portal (scraping,
-      // contraria RNF01/RNF02) e redirecionar ao detectar o login do Moodle
-      // (opção C: funciona, mas a tela "pisca" e troca sozinha).
+      // Lista de disciplinas do portal, que faz o login único no Moodle.
       url: 'https://portalaluno.unisa.br/disciplinas-virtuais',
       patterns: [
-        // O Moodle inteiro (disciplinas, aulas, vídeos)...
+        // Moodle (disciplinas, aulas e vídeos).
         UrlPattern('digital.unisa.br'),
-        // ...e a lista de disciplinas do portal, que leva até ele.
+        // Lista de disciplinas do portal.
         UrlPattern('portalaluno.unisa.br', '/disciplinas-virtuais'),
       ],
     ),
@@ -55,7 +42,7 @@ abstract final class MenuConfig {
     ),
   ];
 
-  /// Itens secundários, exibidos ao tocar em "Mais".
+  /// Itens exibidos ao tocar em "Mais".
   static const List<PortalShortcut> more = [
     PortalShortcut(
       label: 'Requerimentos',
@@ -82,13 +69,9 @@ abstract final class MenuConfig {
     ),
     PortalShortcut(
       label: 'Avaliações',
-      // fact_check (lista com marcações): o ícone "quiz" (quadrado com "?")
-      // parecia um ícone quebrado nos testes.
       icon: Icons.fact_check_outlined,
       selectedIcon: Icons.fact_check,
-      // Decisão de projeto (opção A), pelo mesmo motivo do atalho "Aulas": a
-      // página do portal faz o login único na plataforma de avaliações
-      // (avalia.grupoa.com.br).
+      // Página de avaliações do portal, que faz o login único na plataforma.
       url: 'https://portalaluno.unisa.br/avaliacoes',
       patterns: [
         UrlPattern('portalaluno.unisa.br', '/avaliacoes'),
@@ -97,6 +80,6 @@ abstract final class MenuConfig {
     ),
   ];
 
-  /// Domínio institucional, usado para reconhecer as telas de login.
+  /// Domínio da instituição, usado para reconhecer as telas de login.
   static const String institutionDomain = 'unisa.br';
 }

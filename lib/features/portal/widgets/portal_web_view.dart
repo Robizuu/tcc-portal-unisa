@@ -6,17 +6,14 @@ import 'package:provider/provider.dart';
 import '../portal_controller.dart';
 import 'navigation_feedback.dart';
 
-/// O WebView que exibe o portal acadêmico.
+/// WebView que exibe o portal acadêmico.
 ///
-/// Este widget apenas REPASSA os eventos do WebView para o
-/// [PortalController]; ele não guarda estado próprio. Usa `context.read`
-/// (e não `watch`), então nunca é reconstruído quando o estado muda:
-/// reconstruir um WebView é caro e poderia recarregar a página.
+/// Repassa os eventos do WebView ao [PortalController]. Usa `context.read`,
+/// por isso não é reconstruído quando o estado muda.
 class PortalWebView extends StatelessWidget {
   const PortalWebView({super.key, required this.initialUrl});
 
-  /// Página carregada quando o WebView é criado: a inicial do portal ou,
-  /// se o WebView foi recriado após uma queda, a última página vista.
+  /// Página carregada quando o WebView é criado.
   final Uri initialUrl;
 
   @override
@@ -30,10 +27,9 @@ class PortalWebView extends StatelessWidget {
       onLoadStart: (_, url) => controller.onLoadStarted(url),
       onProgressChanged: (_, percent) => controller.onProgressChanged(percent),
       onLoadStop: (_, url) => controller.onLoadFinished(url),
-      // RF06: acompanha a página atual para marcar a aba ativa do menu e
-      // reconhecer a tela de login.
+      // Endereço atual: marca a aba ativa e reconhece a tela de login.
       onUpdateVisitedHistory: (_, url, _) => controller.onUrlChanged(url),
-      // RF08: cada navegação passa pelo controller ANTES de acontecer.
+      // Cada navegação é avaliada antes de acontecer (dentro ou fora do app).
       shouldOverrideUrlLoading: (_, action) async {
         final outcome = await controller.onNavigationRequested(
           action.request.url,
@@ -44,7 +40,7 @@ class PortalWebView extends StatelessWidget {
             ? NavigationActionPolicy.ALLOW
             : NavigationActionPolicy.CANCEL;
       },
-      // RF03: erros de rede/conexão e respostas HTTP de erro.
+      // Erros de rede e respostas HTTP de erro.
       onReceivedError: (_, request, error) => controller.onWebError(
         isMainFrame: request.isForMainFrame ?? true,
         type: error.type,
@@ -53,8 +49,7 @@ class PortalWebView extends StatelessWidget {
         isMainFrame: request.isForMainFrame ?? true,
         statusCode: response.statusCode,
       ),
-      // Queda do processo de renderização: recria o WebView em vez de
-      // deixar o Android fechar o app (exige useOnRenderProcessGone).
+      // Queda do processo que desenha as páginas: o WebView é recriado.
       onRenderProcessGone: (_, _) {
         controller.onRenderProcessGone();
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(
@@ -66,39 +61,30 @@ class PortalWebView extends StatelessWidget {
     );
   }
 
-  /// Configurações do WebView. Cada item está justificado por um requisito.
+  /// Configurações do WebView.
   static final InAppWebViewSettings _settings = InAppWebViewSettings(
-    // RF08: ativa o shouldOverrideUrlLoading, que permite decidir se cada
-    // link abre dentro ou fora do app. Desligado por padrão no plugin.
+    // Habilita o shouldOverrideUrlLoading.
     useShouldOverrideUrlLoading: true,
 
-    // Robustez: avisa o app quando o processo que desenha as páginas cai.
-    // Sem isso, o Android encerra o app inteiro nessa situação.
+    // Habilita o onRenderProcessGone (sem ele, o Android fecha o app quando
+    // o processo das páginas cai).
     useOnRenderProcessGone: true,
 
-    // RNF03 – Desempenho: usa o cache HTTP padrão. Imagens, CSS e scripts
-    // já baixados são reaproveitados conforme as regras do próprio servidor
-    // (cabeçalhos Cache-Control). Não forçamos cache "agressivo" para não
-    // exibir notas ou avisos desatualizados.
+    // Cache HTTP padrão, conforme as regras de cada servidor.
     cacheEnabled: true,
     cacheMode: CacheMode.LOAD_DEFAULT,
 
-    // Cookies de terceiros: necessários para conteúdos incorporados de
-    // outros domínios (ex.: vídeos do Vimeo, avaliações do Grupo A) que
-    // dependem de cookie próprio. Os cookies ficam somente no armazenamento
-    // padrão do WebView; o app não os lê (RNF01).
+    // Cookies de terceiros, usados por conteúdos incorporados (vídeos,
+    // avaliações). Ficam apenas no armazenamento do WebView.
     thirdPartyCookiesEnabled: true,
 
-    // RNF01 – Segurança: nunca carregar recursos HTTP dentro de uma página
-    // HTTPS (conteúdo misto). É o padrão do Android, declarado explicitamente.
+    // Bloqueia recursos HTTP dentro de páginas HTTPS.
     mixedContentMode: MixedContentMode.MIXED_CONTENT_NEVER_ALLOW,
 
-    // Preparação do RF05 (iOS): vídeos tocam dentro da página, sem forçar o
-    // player nativo em tela cheia logo no primeiro toque.
+    // iOS: vídeos tocam dentro da página.
     allowsInlineMediaPlayback: true,
 
-    // Permite inspecionar o WebView pelo Safari (iOS 16.4+) só em debug.
-    // No Android, o equivalente é ativado no main.dart.
+    // iOS: permite inspecionar o WebView pelo Safari, apenas em debug.
     isInspectable: kDebugMode,
   );
 }

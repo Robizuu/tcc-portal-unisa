@@ -2,14 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'error_kind.dart';
 
-/// Tela de erro nativa, exibida SOBRE o WebView (RF03).
+/// Tela de erro exibida sobre o WebView (RF03): ícone, título, mensagem e
+/// botão "Tentar novamente".
 ///
-/// Substitui a página genérica do navegador ("Página da Web não
-/// disponível"), que não explica nada nem oferece saída.
-///
-/// O WebView continua existindo por baixo: o histórico (botão voltar) e a
-/// sessão do aluno não se perdem. O menu de atalhos também continua
-/// visível, para o aluno tentar outra área do portal.
+/// O WebView continua aberto por baixo, mantendo o histórico e a sessão.
 class PortalErrorView extends StatelessWidget {
   const PortalErrorView({
     super.key,
@@ -21,7 +17,7 @@ class PortalErrorView extends StatelessWidget {
   final PortalErrorKind kind;
   final VoidCallback onRetry;
 
-  /// Só oferecido quando o problema é do servidor da instituição.
+  /// Ação do botão "Agendar atendimento"; sem ela, o botão não aparece.
   final VoidCallback? onSupport;
 
   @override
@@ -34,8 +30,7 @@ class PortalErrorView extends StatelessWidget {
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(32),
-            // liveRegion: o TalkBack anuncia o erro assim que ele aparece,
-            // sem o aluno precisar procurar o texto na tela.
+            // liveRegion: o TalkBack anuncia o erro assim que ele aparece.
             child: Semantics(
               liveRegion: true,
               child: Column(
@@ -78,10 +73,8 @@ class PortalErrorView extends StatelessWidget {
   }
 }
 
-/// Aviso discreto de que o portal está demorando (não é um erro).
-///
-/// Responde à "lentidão percebida, sem indicador" relatada na pesquisa: o
-/// aluno sabe que o app não travou e pode escolher tentar de novo.
+/// Aviso de que o portal está demorando para carregar, com a opção de
+/// tentar novamente.
 class SlowLoadingHint extends StatelessWidget {
   const SlowLoadingHint({super.key, required this.onRetry});
 
